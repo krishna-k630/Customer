@@ -270,7 +270,8 @@ class CameraCoordinator {
         final DateTime since = _overviewSince ?? now;
         if (_autoOverview &&
             scene.vehicle != null &&
-            scene.vehicleTravelling &&
+            (scene.vehicleTravelling ||
+                MapAnimationConfig.followWithoutMovement) &&
             now.difference(since) >= MapAnimationConfig.minOverviewTime) {
           _beginFollow(
             now,

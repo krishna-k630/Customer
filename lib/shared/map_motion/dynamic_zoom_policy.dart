@@ -22,12 +22,11 @@ class DynamicZoomPolicy {
 
   /// Zoom band for the remaining distance (the product's starting ranges).
   static (double, double) bandFor(double remainingMeters) {
-    if (remainingMeters < 200) return (17, 18);
-    if (remainingMeters < 500) return (16.5, 17.5);
-    if (remainingMeters < 1000) return (15.5, 17);
-    if (remainingMeters < 3000) return (14, 16);
-    if (remainingMeters < 5000) return (13, 15);
-    return (MapAnimationConfig.minTrackingZoom, 14.5);
+    // Demo: close street-level follow, slightly wider when far away.
+    if (remainingMeters < 500) return (17.5, 18);
+    if (remainingMeters < 3000) return (17, 18);
+    if (remainingMeters < 8000) return (16.5, 17.5);
+    return (16, 17);
   }
 
   /// Unfiltered zoom for these conditions.
