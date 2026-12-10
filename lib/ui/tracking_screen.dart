@@ -82,31 +82,40 @@ class _TrackingScreenState extends State<TrackingScreen> {
       body: AnimatedBuilder(
         animation: _c,
         builder: (BuildContext context, _) {
-          final LatLng start =
-              _c.sample?.position ?? _c.pickup ?? const LatLng(17.385, 78.4867);
+          // No fixed fallback location: the map is created once the order
+          // gives a real position (partner, pickup or delivery).
+          final LatLng? start =
+              _c.sample?.position ?? _c.pickup ?? _c.destination;
           return Stack(
             children: <Widget>[
               Positioned.fill(
-                child: LiveTrackingMap(
-                  route: _c.route,
-                  stage: _c.stage,
-                  initialTarget: start,
-                  sample: _c.sample,
-                  pickup: _c.pickup,
-                  pickupLabel: _c.pickupName ?? 'Pickup',
-                  destination: _c.destination,
-                  destinationLabel: _c.destinationName ?? 'Delivery',
-                  obstructions: _obstructions,
-                  layoutSettled: _layoutSettled,
-                  onProgress: (TrackingProgress p) => _progress.value = p,
-                  onRerouteNeeded: _c.reroute,
-                ),
+                child: start == null
+                    ? const _Connecting()
+                    : LiveTrackingMap(
+                        route: _c.route,
+                        stage: _c.stage,
+                        initialTarget: start,
+                        sample: _c.sample,
+                        pickup: _c.pickup,
+                        pickupLabel: _c.pickupName ?? 'Pickup',
+                        destination: _c.destination,
+                        destinationLabel: _c.destinationName ?? 'Delivery',
+                        obstructions: _obstructions,
+                        layoutSettled: _layoutSettled,
+                        onProgress: (TrackingProgress p) => _progress.value = p,
+                        onRerouteNeeded: _c.reroute,
+                      ),
               ),
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                   child: Column(
                     key: _topKey,
+                    // Must wrap its content: its height is the map area
+                    // hidden at the top. A full-height column made the
+                    // visible map area empty, so the camera never framed
+                    // the route.
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       _StatusBar(controller: _c),
@@ -123,6 +132,27 @@ class _TrackingScreenState extends State<TrackingScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _Connecting extends StatelessWidget {
+  const _Connecting();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: Color(0xFFF0F1F6),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            CircularProgressIndicator(color: AppColors.primary),
+            SizedBox(height: 12),
+            Text('Loading order…'),
+          ],
+        ),
       ),
     );
   }
