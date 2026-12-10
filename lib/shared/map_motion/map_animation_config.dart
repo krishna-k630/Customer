@@ -98,6 +98,10 @@ abstract final class MapAnimationConfig {
 
   static const Duration minOverviewTime = Duration(milliseconds: 2500);
 
+  /// Demo: after showing the whole route briefly, zoom in and follow the
+  /// bike straight away instead of waiting for it to start moving.
+  static const bool followWithoutMovement = true;
+
   /// Movement needed before the first switch to follow.
   static const double followStartMeters = 30;
   static const double followStartSpeedMps = 2;

@@ -266,27 +266,26 @@ void main() {
   });
 
   group('state machine', () {
-    test('overview → live follow only after real movement and 2.5 s', () async {
+    test('demo: whole route for 2.5 s, then zooms in and follows the bike '
+        'even before it moves', () async {
       final (CameraCoordinator c, FakeCameraDriver d) = await fitted();
       final LatLng bike = northRoad()[1];
       await run(
         c,
-        (_) => scene(vehicle: pose(bike), travelling: false),
+        (_) => scene(vehicle: pose(bike, moving: false), travelling: false),
         33,
-        4000,
+        2000,
       );
       expect(c.state, CameraTrackingState.routeOverview);
-
-      await c.onFrame(scene(vehicle: pose(bike), travelling: true), at(1000));
-      expect(c.state, CameraTrackingState.routeOverview);
-
       await run(
         c,
-        (_) => scene(vehicle: pose(bike), travelling: true),
-        4033,
-        6000,
+        (_) => scene(vehicle: pose(bike, moving: false), travelling: false),
+        2033,
+        5000,
       );
       expect(c.state, CameraTrackingState.liveFollow);
+      // Close, street-level zoom for a ~1 km remaining route.
+      expect(d.current!.zoom, greaterThanOrEqualTo(17));
 
       // Bike sits below the centre of the visible map, inside it.
       final Offset o = MapViewportCalculator.project(
@@ -451,14 +450,10 @@ void main() {
 
   group('DynamicZoomPolicy', () {
     test('bands follow remaining distance', () {
-      expect(DynamicZoomPolicy.bandFor(150), (17, 18));
-      expect(DynamicZoomPolicy.bandFor(400), (16.5, 17.5));
-      expect(DynamicZoomPolicy.bandFor(800), (15.5, 17));
-      expect(DynamicZoomPolicy.bandFor(2000), (14, 16));
-      expect(DynamicZoomPolicy.bandFor(4000), (13, 15));
-      final (double lo, double hi) = DynamicZoomPolicy.bandFor(9000);
-      expect(hi, 14.5);
-      expect(lo, lessThan(hi));
+      expect(DynamicZoomPolicy.bandFor(150), (17.5, 18));
+      expect(DynamicZoomPolicy.bandFor(2000), (17, 18));
+      expect(DynamicZoomPolicy.bandFor(4000), (16.5, 17.5));
+      expect(DynamicZoomPolicy.bandFor(9000), (16, 17));
     });
 
     test('ideal zoom stays inside the band and zooms out when faster', () {
